@@ -34,14 +34,14 @@ object ShaftPartyMessage {
     }
 
     @Subscription
-    fun enterMineshaft(event: MineshaftEnteredEvent) {
+    private fun enterMineshaft(event: MineshaftEnteredEvent) {
         if (!config.partyAnnouncer || !PartyAPI.inParty) return
         type = event.type?.toString()
         hasCrystal = event.isCrystal
     }
 
     @Subscription
-    fun detectCorpse(event: CorpseSpawnEvent) {
+    private fun detectCorpse(event: CorpseSpawnEvent) {
         if (!config.partyAnnouncer || !PartyAPI.inParty) return
 
         val corpses = event.corpses
@@ -61,7 +61,7 @@ object ShaftPartyMessage {
     }
 
     @Subscription
-    fun onChat(event: ChatReceivedEvent.Pre) {
+    private fun onChat(event: ChatReceivedEvent.Pre) {
         if (!config.partyAnnouncer || !PartyAPI.inParty) return
         val raw = messageRegex.matchEntire(event.text)?.groupValues?.get(1) ?: return
         val pretty = beautify(raw) ?: return

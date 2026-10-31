@@ -13,78 +13,48 @@ object MobStore {
 
     fun isHidden(id: Int): Boolean = hiddenIds.contains(id)
 
-    fun refresh(req: MobScanRequest) {
+    fun refresh(rules: Collection<MobHighlightRule>) {
         boxes.clear()
         hiddenIds.clear()
 
-        if (req.hypixelName.isEmpty() && req.vanillaName.isEmpty()) return
+        if (rules.isEmpty()) return
         val level = mc.level ?: return
         val player = mc.player ?: return
 
         for (e in level.entitiesForRendering()) {
-            val isTag = e is ArmorStand
             val name = e.name.string
             if (name.isBlank()) continue
 
-            if (isTag) {
-                if (req.hypixelName.isEmpty()) continue
+            val type = if (e is ArmorStand) MobType.HYPIXEL else MobType.VANILLA
 
-                var want = false
-                for (s in req.hypixelName) {
-                    if (name.contains(s, true)) {
-                        want = true
-                        break
-                    }
-                }
+            val rule = rules.firstOrNull {
+                it.type == type && name.contains(it.name, ignoreCase = true)
+            } ?: continue
 
-                if (!want) continue
-                val m = MobUtils.resolve(e, level) ?: continue
-                boxes.add(BoxTask(m.entity, req.fillColor, req.outlineColor, req.style))
+            if (type == MobType.VANILLA && (e === player || e.isInvisible)) continue
 
-                if (req.hideModel) {
-                    hiddenIds.add(m.entity.id)
-                    for (x in m.extras) {
-                        hiddenIds.add(x.id)
-                    }
-                }
-
+            val target = if (e is ArmorStand) {
+                MobUtils.resolve(e, level) ?: continue
             } else {
-                if (req.vanillaName.isEmpty() || e === player || e.isInvisible) continue
-
-                var want = false
-                for (s in req.vanillaName) {
-                    if (name.contains(s, true)) {
-                        want = true
-                        break
-                    }
-                }
-
-                if (!want) continue
-                boxes.add(BoxTask(e, req.fillColor, req.outlineColor, req.style))
-
-                if (req.hideModel) {
-                    hiddenIds.add(e.id)
-                }
+                null
             }
+            val highlightedEntity = target?.entity ?: e
 
+            boxes.add(
+                BoxTask(
+                    highlightedEntity,
+                    rule.fillColor,
+                    rule.outlineColor,
+                    rule.style,
+                )
+            )
+
+            if (rule.hideModel) {
+                hiddenIds.add(highlightedEntity.id)
+                target?.extras?.forEach { hiddenIds.add(it.id) }
+            }
         }
     }
-
-}
-
-data class MobScanRequest(
-    val hypixelName: Set<String>,
-    val vanillaName: Set<String>,
-    val fillColor: Int,
-    val outlineColor: Int,
-    val style: BoxStyle,
-    val hideModel: Boolean
-)
-
-enum class BoxStyle {
-    FILLED,
-    OUTLINE,
-    FILLED_OUTLINE
 }
 
 data class BoxTask(
@@ -93,3 +63,23 @@ data class BoxTask(
     val outlineColor: Int,
     val style: BoxStyle
 )
+
+data class MobHighlightRule(
+    val name: String,
+    val type: MobType,
+    val fillColor: Int,
+    val outlineColor: Int,
+    val style: BoxStyle,
+    val hideModel: Boolean
+)
+
+enum class MobType {
+    HYPIXEL,
+    VANILLA
+}
+
+enum class BoxStyle {
+    FILLED,
+    OUTLINE,
+    FILLED_OUTLINE
+}

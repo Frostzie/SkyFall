@@ -2,6 +2,7 @@ package io.github.frostzie.skyfall.feature.mining.shaft
 
 import io.github.frostzie.skyfall.SkyFall
 import io.github.frostzie.skyfall.util.LoggerProvider
+import io.github.frostzie.skyfall.util.clickableWord
 import io.github.frostzie.skyfall.util.getChatSeparator
 import io.github.frostzie.skyfall.util.isColored
 import io.github.frostzie.skyfall.util.modMessage
@@ -16,7 +17,6 @@ import tech.thatgravyboat.skyblockapi.api.events.location.mineshaft.CorpseSpawnE
 import tech.thatgravyboat.skyblockapi.api.events.location.mineshaft.MineshaftEnteredEvent
 import tech.thatgravyboat.skyblockapi.api.profile.party.PartyAPI
 import tech.thatgravyboat.skyblockapi.utils.extentions.capitalize
-import tech.thatgravyboat.skyblockapi.utils.text.TextStyle.onClick
 
 // §9Party §8> §b[MVP§8+§b] Frostzie§f: SkyFall > Shaft: Umber ; Corpses: LAPIS: 1, UMBER: 1, TUNGSTEN: 1
 
@@ -24,7 +24,7 @@ object ShaftPartyMessage {
     private val logger = LoggerProvider.getLogger("ShaftPartyMessage")
     private val config = SkyFall.features.mining.shaft
 
-    private val messageRegex = Regex("^Party > (?:\\[.+] )?[a-zA-Z0-9_]+: ${Regex.escape("SkyFall > ")}(.+)$")
+    private val messageRegex = Regex("^Party > (?:\\[.+] )?(?<member>[a-zA-Z0-9_]+): ${Regex.escape("SkyFall > ")}(?<message>.+)$")
 
     private var type: String? = null
     private var hasCrystal: Boolean = false
@@ -63,17 +63,31 @@ object ShaftPartyMessage {
     @Subscription
     private fun onChat(event: ChatReceivedEvent.Pre) {
         if (!config.partyAnnouncer || !PartyAPI.inParty) return
-        val raw = messageRegex.matchEntire(event.text)?.groupValues?.get(1) ?: return
-        val pretty = beautify(raw) ?: return
+
+        val raw = messageRegex.matchEntire(event.text) ?: return
+        val sender = raw.groups["member"]?.value ?: return
+        val msg = raw.groups["message"]?.value ?: return
+        val pretty = beautify(msg) ?: return
 
         event.cancel()
         modMessage(pretty, false)
 
-        //TODO: Add !warp to skyfall and have some extra functionality so only if leader in shaft could warp
-        if (config.clickableMessage) {
+        if (!config.clickableMessage) return
+        val isLeader = PartyAPI.leader?.name?.equals(sender) == true
+        if (isLeader) {
             modMessage(
-                Component.literal("§a§lClick to Warp!§r")
-                    .onClick { sendCommand("pc !warp") },
+                Component.literal("§eClick ")
+                    .append(clickableWord("§a§lHERE", "pc !warp"))
+                    .append(" §eto Warp!"),
+                false
+            )
+        } else {
+            modMessage(
+                Component.literal("§eClick ")
+                    .append(clickableWord("§a§lHERE", "pc !pt $sender"))
+                    .append(" §eto Transfer, ")
+                    .append(clickableWord("§a§lHERE", "pc !warp"))
+                    .append(" §eto Warp!"),
                 false
             )
         }
@@ -112,7 +126,8 @@ object ShaftPartyMessage {
         val block = Component.empty()
 
         if (shaft != null) {
-            block.append(getChatSeparator("§7") + "\n")
+            block.append(getChatSeparator("§7"))
+            block.append("\n")
 
             block.append(shaft.isColored(shaftColors[shaft.uppercase()] ?: ChatFormatting.WHITE))
             if (crystal) block.append(" + §bCrystal")
@@ -120,7 +135,8 @@ object ShaftPartyMessage {
         }
 
         if (corpses.isNotEmpty()) {
-            block.append(getChatSeparator("§7") + "\n")
+            block.append(getChatSeparator("§7"))
+            block.append("\n")
             block.append("Corpses:\n")
 
             corpses.forEach { (name, count) ->

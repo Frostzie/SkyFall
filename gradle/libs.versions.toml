@@ -1,10 +1,10 @@
 [versions]
 kotlin = "2.4.21"
 fabric_kotlin = "1.14.2+kotlin.2.4.21"
-fabric_loader = "0.19.5"
+fabric_loader = "0.20.1"
 devauth = "1.2.2"
 commodore = "1.0.2"
-skyblock_api = "4.2.41"
+skyblock_api = "4.3.0"
 
 [libraries]
 fabric_kotlin = { module = "net.fabricmc:fabric-language-kotlin", version.ref = "fabric_kotlin" }

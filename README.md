@@ -12,7 +12,7 @@ Skyfall is a QOL mod for Hypixel skyblock. Mostly a personal project so features
 - Favorite Pets highlight.
 - Option to only show favorite and active pets.
 - Disable hypixel server links button in pause menu.
-- Disable swing animation and re-swing animations for held items.
+- Many more...
 
 Hopefully potato mode (from Odin 1.8.9) and favorite pets/contacts next.
 

@@ -138,7 +138,7 @@ object HitboxUtils {
 
 
     private fun boxPositions(entity: Entity, camPos: Vec3, partial: Double): BoxPositions? {
-        if (!entity.isAlive) return null
+        if (entity.isRemoved || !entity.isAlive) return null
 
         val px = Mth.lerp(partial, entity.xo, entity.x)
         val py = Mth.lerp(partial, entity.yo, entity.y)

@@ -26,4 +26,15 @@ class Shaft {
     @ConfigEditorBoolean
     var clickableMessage: Boolean = false
 
+    @Expose
+    @ConfigOption(name = "Corpse Hitbox", desc = "Only renders the true corpse box that is clickable.")
+    @ConfigEditorBoolean
+    var trueCorpseBox: Boolean = false
+
+    @Expose
+    @ConfigOption(name = "Shaft Spawn Box", desc = "Highlights the area that you need to hit to open the join shaft menu.")
+    @ConfigEditorBoolean
+    var shaftSpawnClickBox: Boolean = false
+
+
 }

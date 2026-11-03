@@ -1,58 +1,63 @@
 package io.github.frostzie.skyfall.core
 
-import io.github.frostzie.skyfall.util.skyblock.MobUtils
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.minecraft.client.Minecraft
+import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.world.entity.Entity
-import net.minecraft.world.entity.decoration.ArmorStand
+
+interface MobTicker {
+    val enabled: Boolean get() = true
+
+    fun onLevelChanged() {}
+
+    fun tick(level: ClientLevel, entities: Iterable<Entity>)
+}
 
 object MobStore {
-    private val mc = Minecraft.getInstance()
+    private val tickers = LinkedHashSet<MobTicker>()
+    private val boxList = ArrayList<BoxTask>()
 
-    val boxes = ArrayList<BoxTask>()
+    private var lastLevel: ClientLevel? = null
+    private var ticking = false
+
     private val hiddenIds = HashSet<Int>()
-
     fun isHidden(id: Int): Boolean = hiddenIds.contains(id)
 
-    fun refresh(rules: Collection<MobHighlightRule>) {
-        boxes.clear()
+    val boxes: List<BoxTask> get() = boxList
+
+    fun registerTicker(ticker: MobTicker) {
+        tickers.add(ticker)
+        if (ticking) return
+        ticking = true
+
+        ClientTickEvents.END_CLIENT_TICK.register { client -> tick(client) }
+    }
+
+    fun addBox(box: BoxTask) {
+        boxList.add(box)
+    }
+
+    fun hide(entityId: Int) {
+        hiddenIds.add(entityId)
+    }
+
+    private fun tick(client: Minecraft) {
+        val level = client.level
+
+        if (level !== lastLevel) {
+            lastLevel = level
+
+            for (ticker in tickers) ticker.onLevelChanged()
+        }
+
+        boxList.clear()
         hiddenIds.clear()
 
-        if (rules.isEmpty()) return
-        val level = mc.level ?: return
-        val player = mc.player ?: return
+        if (level == null || tickers.none { it.enabled }) return
 
-        for (e in level.entitiesForRendering()) {
-            val name = e.name.string
-            if (name.isBlank()) continue
-
-            val type = if (e is ArmorStand) MobType.HYPIXEL else MobType.VANILLA
-
-            val rule = rules.firstOrNull {
-                it.type == type && name.contains(it.name, ignoreCase = true)
-            } ?: continue
-
-            if (type == MobType.VANILLA && (e === player || e.isInvisible)) continue
-
-            val target = if (e is ArmorStand) {
-                MobUtils.resolve(e, level) ?: continue
-            } else {
-                null
-            }
-            val highlightedEntity = target?.entity ?: e
-
-            boxes.add(
-                BoxTask(
-                    highlightedEntity,
-                    rule.fillColor,
-                    rule.outlineColor,
-                    rule.style,
-                )
-            )
-
-            if (rule.hideModel) {
-                hiddenIds.add(highlightedEntity.id)
-                target?.extras?.forEach { hiddenIds.add(it.id) }
-            }
+        val entities = level.entitiesForRendering()
+        for (ticker in tickers) {
+            if (ticker.enabled) ticker.tick(level, entities)
         }
     }
 }
@@ -63,20 +68,6 @@ data class BoxTask(
     val outlineColor: Int,
     val style: BoxStyle
 )
-
-data class MobHighlightRule(
-    val name: String,
-    val type: MobType,
-    val fillColor: Int,
-    val outlineColor: Int,
-    val style: BoxStyle,
-    val hideModel: Boolean
-)
-
-enum class MobType {
-    HYPIXEL,
-    VANILLA
-}
 
 enum class BoxStyle {
     FILLED,

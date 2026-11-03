@@ -6,6 +6,7 @@ import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.item.Items
+import net.minecraft.world.phys.AABB
 
 object MobUtils {
     private val mc = Minecraft.getInstance()
@@ -16,13 +17,17 @@ object MobUtils {
         val extras: List<Entity> = emptyList() // For extra entities outside the actual one. Example being pests having their head item on a different entity then their hitbox
     )
 
-    fun resolve(tag: ArmorStand, level: ClientLevel): MobMatch? {
+    fun searchBox(tag: ArmorStand): AABB =
         // This is the most accurate I could get with the bounding box settings, tested mostly with Ants, but some mobs might still be missed/wrong needs more playtesting lol
-        val box = tag.boundingBox.move(0.0, -1.0, 0.0).inflate(0.0, 0.75, 0.0)
+        tag.boundingBox.move(0.0, -1.0, 0.0).inflate(0.0, 0.75, 0.0)
 
-        val candidates = level.getEntities(tag, box) {
+    fun candidates(tag: ArmorStand, level: ClientLevel): List<Entity> =
+        level.getEntities(tag, searchBox(tag)) {
             it !== tag && (isValidCandidate(it) || isSkullStand(it))
         }
+
+    fun resolve(tag: ArmorStand, level: ClientLevel): MobMatch? {
+        val candidates = candidates(tag, level)
 
         val body = candidates.minByOrNull { it.distanceToSqr(tag) } ?: return null
         val extra = if (body is ArmorStand) emptyList() else candidates.filter { isSkullStand(it) }

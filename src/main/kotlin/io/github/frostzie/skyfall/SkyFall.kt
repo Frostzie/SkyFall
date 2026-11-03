@@ -3,6 +3,8 @@ package io.github.frostzie.skyfall
 import io.github.frostzie.skyfall.commands.mainCommands
 import io.github.frostzie.skyfall.config.ConfigManager
 import io.github.frostzie.skyfall.config.Features
+import io.github.frostzie.skyfall.feature.mining.shaft.CorpseClickBox
+import io.github.frostzie.skyfall.feature.mining.shaft.ShaftClickBox
 import io.github.frostzie.skyfall.feature.mining.shaft.ShaftPartyMessage
 import io.github.frostzie.skyfall.feature.misc.FavoriteContacts
 import io.github.frostzie.skyfall.feature.mob.CustomHighlight
@@ -43,6 +45,8 @@ class SkyFall : ClientModInitializer {
         Autopet.load()
 
         CustomHighlight.register()
+        ShaftClickBox.register()
+        CorpseClickBox.register()
 
         ActivePet.register()
         FavoritePets.register()

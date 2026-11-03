@@ -4,28 +4,81 @@ import com.github.stivais.commodore.Commodore
 import com.google.gson.annotations.Expose
 import io.github.frostzie.skyfall.SkyFall
 import io.github.frostzie.skyfall.core.BoxStyle
-import io.github.frostzie.skyfall.core.MobHighlightRule
+import io.github.frostzie.skyfall.core.BoxTask
 import io.github.frostzie.skyfall.core.MobStore
-import io.github.frostzie.skyfall.core.MobType
+import io.github.frostzie.skyfall.core.MobTicker
 import io.github.frostzie.skyfall.util.modMessage
+import io.github.frostzie.skyfall.util.skyblock.MobUtils
 import io.github.notenoughupdates.moulconfig.ChromaColour
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
+import net.minecraft.client.multiplayer.ClientLevel
+import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.decoration.ArmorStand
+import net.minecraft.world.entity.player.Player
 import tech.thatgravyboat.skyblockapi.api.location.LocationAPI
 
-object CustomHighlight {
+object CustomHighlight : MobTicker {
     private val config get() = SkyFall.features.hitbox
     private val mobConfig get() = SkyFall.configManager.mobConfig!!
 
-    fun register() {
-        ClientTickEvents.END_CLIENT_TICK.register {
-            if (!LocationAPI.isOnSkyBlock || !config.enabled) {
-                MobStore.boxes.clear()
-                return@register
-            }
+    private val resolveCache = HashMap<Int, MobUtils.MobMatch>()
 
-            MobStore.refresh(buildRules())
+    override val enabled: Boolean
+        get() = LocationAPI.isOnSkyBlock && config.enabled
+
+    override fun onLevelChanged() {
+        resolveCache.clear()
+    }
+
+    override fun tick(level: ClientLevel, entities: Iterable<Entity>) {
+        val rules = buildRules()
+        if (rules.isEmpty()) return
+
+        for (e in entities) {
+            val name = e.name.string
+            if (name.isBlank()) continue
+
+            val type = if (e is ArmorStand) MobType.HYPIXEL else MobType.VANILLA
+
+            val rule = rules.firstOrNull {
+                it.type == type && name.contains(it.name, ignoreCase = true)
+            } ?: continue
+
+            if (type == MobType.VANILLA && (e is Player || e.isInvisible)) continue
+
+            val target = if (e is ArmorStand) {
+                resolve(e, level) ?: continue
+            } else null
+
+            val highlightedEntitty = target?.entity ?: e
+
+            MobStore.addBox(
+                BoxTask(
+                    highlightedEntitty,
+                    rule.fillColor,
+                    rule.outlineColor,
+                    rule.style
+                )
+            )
+
+            if (rule.hideModel) {
+                MobStore.hide(highlightedEntitty.id)
+                target?.extras?.forEach { MobStore.hide(it.id) }
+            }
         }
     }
+
+    private fun resolve(tag: ArmorStand, level: ClientLevel): MobUtils.MobMatch? {
+        val cached = resolveCache[tag.id]
+        if (cached != null && !cached.nameTag.isRemoved && !cached.entity.isRemoved && cached.entity.isAlive) {
+            return cached
+        }
+
+        val match = MobUtils.resolve(tag, level)
+        if (match == null) resolveCache.remove(tag.id) else resolveCache[tag.id] = match
+        return match
+    }
+
+    fun register() = MobStore.registerTicker(this)
 
     val highlightCommands = Commodore("skyfallHighlight") {
 
@@ -100,6 +153,19 @@ object CustomHighlight {
     }
 }
 
+data class MobHighlightRule(
+    val name: String,
+    val type: MobType,
+    val fillColor: Int,
+    val outlineColor: Int,
+    val style: BoxStyle,
+    val hideModel: Boolean
+)
+
+enum class MobType {
+    HYPIXEL,
+    VANILLA
+}
 
 data class MobConfig(
     @Expose val hypixel: MutableMap<String, IndividualMobConfig> = mutableMapOf(),

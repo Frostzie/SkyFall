@@ -7,16 +7,19 @@ import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.network.chat.Style
 
-private const val PREFIX = "§8[§bSkyFall§8]§r" //TODO: Gradient eventually
 private val mc = Minecraft.getInstance()
 
 fun modMessage(message: String, prefix: Boolean = true) {
-    val text = Component.literal("${if (prefix) PREFIX else ""} $message")
+    val text = Component.empty()
+    if (prefix) text.append(prefixComponent()).append(Component.literal(" "))
+    text.append(Component.literal(message))
     mc.gui.hud.chat.addClientSystemMessage(text)
 }
 
 fun modMessage(message: Component, prefix: Boolean = true) {
-    val text = Component.literal(if (prefix) PREFIX else "").append(message)
+    val text = Component.empty()
+    if (prefix) text.append(prefixComponent()).append(Component.literal(" "))
+    text.append(message)
     mc.gui.hud.chat.addClientSystemMessage(text)
 }
 
@@ -35,3 +38,10 @@ fun getChatSeparator(color: String = "§f", style: String = "§m", char: String 
     }
 }
 
+private fun prefixComponent(): MutableComponent {
+    val prefix = colored("[", 0x555555)
+    "SkyFall".forEachIndexed { index, char ->
+        prefix.append(colored(char.toString(), SKYFALL_GRADIENT[index]))
+    }
+    return prefix.append(colored("]", 0x555555))
+}

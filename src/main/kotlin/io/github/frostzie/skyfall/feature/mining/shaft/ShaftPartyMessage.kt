@@ -3,14 +3,13 @@ package io.github.frostzie.skyfall.feature.mining.shaft
 import io.github.frostzie.skyfall.SkyFall
 import io.github.frostzie.skyfall.util.LoggerProvider
 import io.github.frostzie.skyfall.util.clickableWord
+import io.github.frostzie.skyfall.util.colored
 import io.github.frostzie.skyfall.util.getChatSeparator
 import io.github.frostzie.skyfall.util.modMessage
 import io.github.frostzie.skyfall.util.sendCommand
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
-import net.minecraft.network.chat.Style
-import net.minecraft.network.chat.TextColor
 import tech.thatgravyboat.skyblockapi.api.SkyBlockAPI
 import tech.thatgravyboat.skyblockapi.api.events.base.Subscription
 import tech.thatgravyboat.skyblockapi.api.events.chat.ChatReceivedEvent
@@ -167,26 +166,27 @@ object ShaftPartyMessage {
     }
 
     //Hope these colors are good just took the border color of glass blocks
+    //edit: well that looked horrible v2 hopefully using https://matkl.github.io/average-color/ got a better result...
     private val corpseColors = mapOf(
-        "LAPIS" to 0x0000a3,
+        "LAPIS" to 0x1228c7,
         "TUNGSTEN" to 0x8292a3,
         "UMBER" to 0x802000,
         "VANGUARD" to 0x2257a3
     )
 
     private val shaftColors = mapOf(
-        "TOPAZ" to 0xa9a938,
-        "SAPPHIRE" to 0x5879a1,
-        "AMETHYST" to 0x8948a1,
-        "AMBER" to 0xa16838,
-        "JADE" to 0x689927,
-        "RUBY" to 0x793838,
-        "ONYX" to 0x272727,
-        "AQUAMARINE" to 0x384889,
-        "CITRINE" to 0x584838,
-        "PERIDOT" to 0x586838,
-        "JASPER" to 0xb26880,
-        "OPAL" to 0xbababa,
+        "TOPAZ" to 0xe5e532,
+        "SAPPHIRE" to 0x6699d7,
+        "AMETHYST" to 0x7f3fb2,
+        "AMBER" to 0xd77f32,
+        "JADE" to 0x7fcc19,
+        "RUBY" to 0x993232,
+        "ONYX" to 0x191919,
+        "AQUAMARINE" to 0x324bb2,
+        "CITRINE" to 0x664b32,
+        "PERIDOT" to 0x667f32,
+        "JASPER" to 0xf27fa4,
+        "OPAL" to 0xffffff,
 
         "TITANIUM" to 0xd9d8d9,
         "UMBER" to 0x802000,
@@ -194,7 +194,4 @@ object ShaftPartyMessage {
         "VANGUARD" to 0x2257a3,
         "LITTLE" to 0x6591ad
     )
-
-    private fun colored(text: String, rgb: Int): MutableComponent =
-        Component.literal(text).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(rgb)))
 }

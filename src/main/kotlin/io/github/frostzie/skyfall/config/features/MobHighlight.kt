@@ -36,7 +36,6 @@ class MobHighlight {
     var hideModel: Boolean = false
 
     @Expose
-    @ConfigOption(name = "", desc = "")
     @ConfigEditorBoolean
     var isNPC: Boolean = false
 }

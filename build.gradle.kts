@@ -7,8 +7,7 @@ plugins {
 }
 
 version = "${property("mod.version")}+mc${property("mod.mc_targets")}"
-group = project.findProperty("maven_group") as String
-base.archivesName = property("mod.id") as String
+base.archivesName = sc.properties["mod.id"]
 
 repositories {
     mavenLocal()
@@ -47,10 +46,16 @@ dependencies {
 
 tasks.named<ProcessResources>("processResources") {
     inputs.property("version", project.version)
+    inputs.property("minecraft", project.property("mod.mc_dep"))
+    inputs.property("id", project.property("mod.id"))
 
-    filesMatching("fabric.mod.json") {
-        expand("version" to project.version)
-    }
+    val properties = mapOf(
+        "version" to project.version,
+        "minecraft" to project.property("mod.mc_dep"),
+        "id" to project.property("mod.id")
+    )
+
+    filesMatching("fabric.mod.json") { expand(properties) }
 }
 
 java {
@@ -70,9 +75,10 @@ kotlin {
 loom {
     // From stonecutter
     runConfigs.all {
-        ideConfigGenerated(true)
-        vmArgs("-Dmixin.debug.export=true") // Exports transformed classes for debugging
-        runDir = "../../run" // Shares the run directory between versions
+        preferGradleTask = true
+        generateRunConfig = true
+        runDirectory = rootProject.file("run") // Shares the run directory between versions
+        jvmArguments.add("-Dmixin.debug.export=true") // Exports transformed classes for debugging
     }
 }
 
@@ -84,6 +90,7 @@ tasks.shadowJar {
     }
 
     configurations = listOf(shadowImpl)
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
 
     exclude("META-INF/versions/**")
     mergeServiceFiles()

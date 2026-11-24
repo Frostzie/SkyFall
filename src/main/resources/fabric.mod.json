@@ -1,6 +1,6 @@
 {
 	"schemaVersion": 1,
-	"id": "skyfall",
+	"id": "${id}",
 	"version": "${version}",
 	"name": "SkyFall",
 	"description": "QOL Hypixel Skyblock mod.",
@@ -29,7 +29,7 @@
 	],
 	"depends": {
 		"fabricloader": "*",
-		"minecraft": "*",
+		"minecraft": "${minecraft}",
 		"java": ">=25",
 		"fabric-api": "*",
 		"fabric-language-kotlin": "*"

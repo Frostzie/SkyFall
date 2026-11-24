@@ -17,12 +17,12 @@ class Mining {
 class Shaft {
 
     @Expose
-    @ConfigOption(name = "Party Announcer", desc = "Sends chat message in party chat after entering a mineshaft.\nContains Shaft type and corpses.")
+    @ConfigOption(name = "Shaft Info", desc = "Shows in chat the shaft info like corpses and if it has crystal.")
     @ConfigEditorBoolean
     var partyAnnouncer: Boolean = false
 
     @Expose
-    @ConfigOption(name = "Click to Warp", desc = "Adds a clickable message in chat that would send !warp in party chat.\nRequires additional mod with chat commands to support !warp.§r(Odin, SkyHanni, etc.)")
+    @ConfigOption(name = "Send to Party", desc = "Sends this info to party chat as well and adds warp option for others.\nRequires additional mod with chat commands to support !warp.§r(Odin, SkyHanni, etc.)")
     @ConfigEditorBoolean
     var clickableMessage: Boolean = false
 

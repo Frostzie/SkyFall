@@ -8,6 +8,7 @@ import io.github.frostzie.skyfall.util.isColored
 import io.github.frostzie.skyfall.util.modMessage
 import io.github.frostzie.skyfall.util.sendCommand
 import net.minecraft.ChatFormatting
+import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import tech.thatgravyboat.skyblockapi.api.SkyBlockAPI
@@ -35,14 +36,14 @@ object ShaftPartyMessage {
 
     @Subscription
     private fun enterMineshaft(event: MineshaftEnteredEvent) {
-        if (!config.partyAnnouncer || !PartyAPI.inParty) return
+        if (!config.partyAnnouncer) return
         type = event.type?.toString()
         hasCrystal = event.isCrystal
     }
 
     @Subscription
     private fun detectCorpse(event: CorpseSpawnEvent) {
-        if (!config.partyAnnouncer || !PartyAPI.inParty) return
+        if (!config.partyAnnouncer) return
 
         val corpses = event.corpses
             .groupingBy { it.type }
@@ -57,12 +58,18 @@ object ShaftPartyMessage {
             type = null
         }.joinToString(" ; ")
 
-        sendCommand("pc SkyFall > $message")
+        val pretty = beautify(message) ?: return
+        val sender = Minecraft.getInstance().user.name
+        displayMessage(pretty, sender)
+
+        if (config.clickableMessage && PartyAPI.inParty) {
+            sendCommand("pc SkyFall > $message")
+        }
     }
 
     @Subscription
     private fun onChat(event: ChatReceivedEvent.Pre) {
-        if (!config.partyAnnouncer || !PartyAPI.inParty) return
+        if (!config.partyAnnouncer) return
 
         val raw = messageRegex.matchEntire(event.text) ?: return
         val sender = raw.groups["member"]?.value ?: return
@@ -70,9 +77,16 @@ object ShaftPartyMessage {
         val pretty = beautify(msg) ?: return
 
         event.cancel()
+        if (config.clickableMessage && PartyAPI.inParty && sender == Minecraft.getInstance().user.name) return
+
+        displayMessage(pretty, sender)
+    }
+
+    private fun displayMessage(pretty: MutableComponent, sender: String) {
         modMessage(pretty, false)
 
-        if (!config.clickableMessage) return
+        if (!config.clickableMessage || !PartyAPI.inParty) return
+
         val isLeader = PartyAPI.leader?.name?.equals(sender) == true
         if (isLeader) {
             modMessage(

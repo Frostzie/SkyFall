@@ -85,7 +85,7 @@ loom {
 tasks.shadowJar {
     archiveClassifier.set("")
 
-    from("LICENSE") {
+    from(rootProject.file("LICENSE")) {
         rename { "${it}_${project.extra["archives_base_name"]}" }
     }
 

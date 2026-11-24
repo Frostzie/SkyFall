@@ -34,12 +34,12 @@ class Misc {
 
 class Animations {
 
+    /* //TODO: Re add these but have full customizability otherwise no point
     @Expose
     @ConfigOption(name = "Disable Swing", desc = "Disables arm swinging animation.")
     @ConfigEditorBoolean
     var disableSwing: Boolean = false
 
-    /*
     @Expose
     @ConfigOption(name = "Disable Re-Swing", desc = "Disables the same item being re-swung.\nHappens with items that have their item lore change in action. Due to Book of stats, accumulation enchants, etc.")
     @ConfigEditorBoolean

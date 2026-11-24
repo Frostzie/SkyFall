@@ -4,13 +4,13 @@ import io.github.frostzie.skyfall.SkyFall
 import io.github.frostzie.skyfall.util.LoggerProvider
 import io.github.frostzie.skyfall.util.clickableWord
 import io.github.frostzie.skyfall.util.getChatSeparator
-import io.github.frostzie.skyfall.util.isColored
 import io.github.frostzie.skyfall.util.modMessage
 import io.github.frostzie.skyfall.util.sendCommand
-import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
+import net.minecraft.network.chat.Style
+import net.minecraft.network.chat.TextColor
 import tech.thatgravyboat.skyblockapi.api.SkyBlockAPI
 import tech.thatgravyboat.skyblockapi.api.events.base.Subscription
 import tech.thatgravyboat.skyblockapi.api.events.chat.ChatReceivedEvent
@@ -143,7 +143,7 @@ object ShaftPartyMessage {
             block.append(getChatSeparator("§7"))
             block.append("\n")
 
-            block.append(shaft.isColored(shaftColors[shaft.uppercase()] ?: ChatFormatting.WHITE))
+            block.append(colored(shaft, shaftColors[shaft.uppercase()] ?: 0xFFFFFF))
             if (crystal) block.append(" + §bCrystal")
             block.append("\n")
         }
@@ -156,7 +156,7 @@ object ShaftPartyMessage {
             corpses.forEach { (name, count) ->
 
                 block.append(
-                    name.capitalize().isColored(corpseColors[name.uppercase()] ?: ChatFormatting.WHITE)
+                    colored(name.capitalize(), corpseColors[name.uppercase()] ?: 0xFFFFFF)
                 ).append(": $count\n")
             }
 
@@ -166,31 +166,35 @@ object ShaftPartyMessage {
         return block
     }
 
-    //TODO: Set colors that match closer to glass textures
+    //Hope these colors are good just took the border color of glass blocks
     private val corpseColors = mapOf(
-        "LAPIS" to ChatFormatting.BLUE,
-        "TUNGSTEN" to ChatFormatting.GRAY,
-        "UMBER" to ChatFormatting.GOLD,
-        "VANGUARD" to ChatFormatting.AQUA
+        "LAPIS" to 0x0000a3,
+        "TUNGSTEN" to 0x8292a3,
+        "UMBER" to 0x802000,
+        "VANGUARD" to 0x2257a3
     )
 
     private val shaftColors = mapOf(
-        "TOPAZ" to ChatFormatting.YELLOW,
-        "SAPPHIRE" to ChatFormatting.BLUE,
-        "AMETHYST" to ChatFormatting.DARK_PURPLE,
-        "AMBER" to ChatFormatting.GOLD,
-        "JADE" to ChatFormatting.GREEN,
-        "TITANIUM" to ChatFormatting.WHITE,
-        "UMBER" to ChatFormatting.GOLD,
-        "TUNGSTEN" to ChatFormatting.GRAY,
-        "VANGUARD" to ChatFormatting.AQUA,
-        "RUBY" to ChatFormatting.RED,
-        "ONYX" to ChatFormatting.BLACK,
-        "AQUAMARINE" to ChatFormatting.DARK_BLUE,
-        "CITRINE" to ChatFormatting.GOLD,
-        "PERIDOT" to ChatFormatting.DARK_GREEN,
-        "JASPER" to ChatFormatting.LIGHT_PURPLE,
-        "OPAL" to ChatFormatting.WHITE,
-        "LITTLE" to ChatFormatting.WHITE
+        "TOPAZ" to 0xa9a938,
+        "SAPPHIRE" to 0x5879a1,
+        "AMETHYST" to 0x8948a1,
+        "AMBER" to 0xa16838,
+        "JADE" to 0x689927,
+        "RUBY" to 0x793838,
+        "ONYX" to 0x272727,
+        "AQUAMARINE" to 0x384889,
+        "CITRINE" to 0x584838,
+        "PERIDOT" to 0x586838,
+        "JASPER" to 0xb26880,
+        "OPAL" to 0xbababa,
+
+        "TITANIUM" to 0xd9d8d9,
+        "UMBER" to 0x802000,
+        "TUNGSTEN" to 0x8292a3,
+        "VANGUARD" to 0x2257a3,
+        "LITTLE" to 0x6591ad
     )
+
+    private fun colored(text: String, rgb: Int): MutableComponent =
+        Component.literal(text).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(rgb)))
 }

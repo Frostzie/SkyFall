@@ -1,0 +1,28 @@
+mod.id = "skyfall"
+mod.name = "SkyFall"
+mod.groupe = "io.github.frostzie.skyfall"
+mod.version = "2.5.1"
+
+deps.fabric_loader = "0.20.1"
+loomx.loom_version = "1.19-SNAPSHOT"
+
+# Dep links for quick access
+# Fabric: https://fabricmc.net/develop/
+# ModMenu: https://modrinth.com/mod/modmenu/versions?c=beta&c=release&l=fabric
+# MoulConfig: https://maven.notenoughupdates.org/#/releases/org/notenoughupdates/moulconfig/
+
+["26.2"]
+mod.mc_compat = "~26.2"
+mod.mc_releases = ["26.2"]
+
+deps.fabric_api = "0.161.0+26.2"
+deps.mod_menu = "20.0.3"
+deps.moulconfig = "4.8.0"
+
+["26.3"]
+mod.mc_compat = "~26.3"
+mod.mc_releases = ["26.3"]
+
+deps.fabric_api = "0.167.0+26.3"
+deps.mod_menu = "21.0.1"
+deps.moulconfig = "4.8.0"

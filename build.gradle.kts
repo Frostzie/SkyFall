@@ -1,12 +1,12 @@
 plugins {
-    id("net.fabricmc.fabric-loom")
+    id("dev.kikugie.loom-back-compat")
+
     java
     `maven-publish`
-    alias(libs.plugins.shadow)
     alias(libs.plugins.kotlin.jvm)
 }
 
-version = "${property("mod.version")}+mc${property("mod.mc_targets")}"
+version = "${sc.properties["mod.version"]}+mc${sc.current.version}"
 base.archivesName = sc.properties["mod.id"]
 
 repositories {
@@ -19,109 +19,84 @@ repositories {
     mavenCentral()
 }
 
-val shadowImpl: Configuration = configurations.create("shadowImpl") {
-    configurations.implementation.get().extendsFrom(this)
-}
 
 dependencies {
-    minecraft("com.mojang:minecraft:${property("mcVersion")}")
-    implementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fabric_api")}")
+    minecraft("com.mojang:minecraft:${sc.current.version}")
+
+    implementation("net.fabricmc.fabric-api:fabric-api:${sc.properties["deps.fabric_api"]}")
+
     implementation(libs.fabric.loader)
     implementation(libs.fabric.kotlin)
     runtimeOnly(libs.devauth)
 
-    implementation("com.terraformersmc:modmenu:${property("deps.mod_menu")}")
+    implementation("com.terraformersmc:modmenu:${sc.properties["deps.mod_menu"]}")
 
-    shadowImpl("org.notenoughupdates.moulconfig:modern-${property("deps.moulconfig")}")
+    //TODO: prob broken haven't gotten to it yet tho
+    implementation("org.notenoughupdates.moulconfig:modern-${sc.current.version}:${sc.properties["deps.moulconfig"]}")
+    include("org.notenoughupdates.moulconfig:modern-${sc.current.version}:${sc.properties["deps.moulconfig"]}")
 
+    //TODO: broken outside dev env
     implementation(libs.commodore)
+    include(libs.commodore)
 
     api(libs.skyblock.api) {
-        capabilities { requireCapability("tech.thatgravyboat:skyblock-api-${property("mcVersion")}") }
+        capabilities { requireCapability("tech.thatgravyboat:skyblock-api-${sc.current.version}") }
     }
     include(libs.skyblock.api) {
-        capabilities { requireCapability("tech.thatgravyboat:skyblock-api-${property("mcVersion")}") }
-    }
-}
-
-tasks.named<ProcessResources>("processResources") {
-    inputs.property("version", project.version)
-    inputs.property("minecraft", project.property("mod.mc_dep"))
-    inputs.property("id", project.property("mod.id"))
-
-    val properties = mapOf(
-        "version" to project.version,
-        "minecraft" to project.property("mod.mc_dep"),
-        "id" to project.property("mod.id")
-    )
-
-    filesMatching("fabric.mod.json") { expand(properties) }
-}
-
-java {
-    sourceCompatibility = JavaVersion.VERSION_25
-    targetCompatibility = JavaVersion.VERSION_25
-}
-
-
-kotlin {
-    jvmToolchain(25)
-
-    compilerOptions {
-        freeCompilerArgs.add("-Xlambdas=class")
+        capabilities { requireCapability("tech.thatgravyboat:skyblock-api-${sc.current.version}") }
     }
 }
 
 loom {
-    // From stonecutter
+    fabricModJsonPath = rootProject.file("src/main/resources/fabric.mod.json")
+
+    decompilerOptions.named("vineflower") {
+        options.put("mark-corresponding-synthetics", "1")
+    }
+
     runConfigs.all {
         preferGradleTask = true
         generateRunConfig = true
-        runDirectory = rootProject.file("run") // Shares the run directory between versions
-        jvmArguments.add("-Dmixin.debug.export=true") // Exports transformed classes for debugging
+        runDirectory = rootProject.file("run")
+        jvmArguments.add("-Dmixin.debug.export=true")
     }
 }
 
-tasks.shadowJar {
-    archiveClassifier.set("")
-
-    from(rootProject.file("LICENSE")) {
-        rename { "${it}_${project.extra["archives_base_name"]}" }
-    }
-
-    configurations = listOf(shadowImpl)
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-
-    exclude("META-INF/versions/**")
-    filesMatching("META-INF/services/**") {
-        duplicatesStrategy = DuplicatesStrategy.INCLUDE
-    }
-    filesMatching("META-INF/*.kotlin_module") {
-        duplicatesStrategy = DuplicatesStrategy.INCLUDE
-    }
-    mergeServiceFiles()
-
-    relocate("io.github.notenoughupdates.moulconfig", "io.github.frostzie.skyfall.deps.moulconfig")
-
-    doLast {
-        copy {
-            from(outputs.files)
-            into(rootProject.file("build/libs"))
-        }
-    }
+java {
+    withSourcesJar()
+    targetCompatibility = JavaVersion.VERSION_25
+    sourceCompatibility = JavaVersion.VERSION_25
 }
 
-publishing {
-    publications {
-        create<MavenPublication>("mavenJava") {
-            artifactId = project.findProperty("archives_base_name") as String
-            from(components["java"])
+tasks {
+    processResources {
+        fun MutableMap<String, String>.register(key: String, value: String) {
+            inputs.property(key, value)
+            set(key, value)
         }
+
+        val props = buildMap {
+            register("id", sc.properties["mod.id"])
+            register("name", sc.properties["mod.name"])
+            register("version", sc.properties["mod.version"])
+            register("minecraft", sc.properties["mod.mc_compat"])
+        }
+
+        filesMatching("fabric.mod.json") { expand(props) }
     }
-    repositories {
-        // Add repositories to publish to here.
-        // Notice: This block does NOT have the same function as the block in the top level.
-        // The repositories here will be used for publishing your artifact, not for
-        // retrieving dependencies.
+
+    withType<Jar> {
+        val name = sc.properties["mod.id"]
+        inputs.property("mod_id", name)
+        from("../../LICENSE") { rename { "$it-$name" }}
+    }
+
+    register<Copy>("buildAndCollect") {
+        group = "build"
+        description = "Builds jar and copies to `build/libs/`"
+
+        inputs.property("version", sc.properties["mod.version"])
+        from(loomx.modJar.flatMap { it.archiveFile }, loomx.modSourcesJar.flatMap { it.archiveFile })
+        into(rootProject.layout.buildDirectory.file("libs/${sc.properties["mod.version"]}"))
     }
 }

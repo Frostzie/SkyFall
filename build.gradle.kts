@@ -19,23 +19,24 @@ repositories {
     mavenCentral()
 }
 
+val bundled by configurations.creating {
+    configurations.implementation.get().extendsFrom(this)
+}
 
 dependencies {
     minecraft("com.mojang:minecraft:${sc.current.version}")
-
     implementation("net.fabricmc.fabric-api:fabric-api:${sc.properties["deps.fabric_api"]}")
-
     implementation(libs.fabric.loader)
     implementation(libs.fabric.kotlin)
+
     runtimeOnly(libs.devauth)
+    compileOnly("com.terraformersmc:modmenu:${sc.properties["deps.mod_menu"]}")
 
-    implementation("com.terraformersmc:modmenu:${sc.properties["deps.mod_menu"]}")
 
-    //TODO: prob broken haven't gotten to it yet tho
+    // Yes ik it should be relocated but I hopefully can move away from moulconfig before real issues popup
     implementation("org.notenoughupdates.moulconfig:modern-${sc.current.version}:${sc.properties["deps.moulconfig"]}")
     include("org.notenoughupdates.moulconfig:modern-${sc.current.version}:${sc.properties["deps.moulconfig"]}")
 
-    //TODO: broken outside dev env
     implementation(libs.commodore)
     include(libs.commodore)
 
@@ -45,6 +46,12 @@ dependencies {
     include(libs.skyblock.api) {
         capabilities { requireCapability("tech.thatgravyboat:skyblock-api-${sc.current.version}") }
     }
+}
+
+configurations.named("include") {
+    dependencies.addAllLater(provider {
+        bundled.resolvedConfiguration.resolvedArtifacts.map { project.dependencies.create(it.moduleVersion.id.toString()) }
+    })
 }
 
 loom {
@@ -66,6 +73,13 @@ java {
     withSourcesJar()
     targetCompatibility = JavaVersion.VERSION_25
     sourceCompatibility = JavaVersion.VERSION_25
+}
+
+// For Commodore
+kotlin {
+    compilerOptions {
+        freeCompilerArgs.add("-Xlambdas=class")
+    }
 }
 
 tasks {

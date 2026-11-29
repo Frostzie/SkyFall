@@ -33,7 +33,7 @@ dependencies {
     compileOnly("com.terraformersmc:modmenu:${sc.properties["deps.mod_menu"]}")
 
 
-    // Yes ik it should be relocated but I hopefully can move away from moulconfig before real issues popup
+    // Yes ik it should be relocated, but I hopefully can move away from moulconfig before real issues popup
     implementation("org.notenoughupdates.moulconfig:modern-${sc.current.version}:${sc.properties["deps.moulconfig"]}")
     include("org.notenoughupdates.moulconfig:modern-${sc.current.version}:${sc.properties["deps.moulconfig"]}")
 
@@ -103,6 +103,10 @@ tasks {
         val name = sc.properties["mod.id"]
         inputs.property("mod_id", name)
         from("../../LICENSE") { rename { "$it-$name" }}
+
+        from("../../docs") {
+            into("docs")
+        }
     }
 
     register<Copy>("buildAndCollect") {

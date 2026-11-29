@@ -16,16 +16,18 @@ import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-//? if 26.3
+//? if 26.3 {
 import net.minecraft.client.input.MouseButtonEvent;
 import com.mojang.blaze3d.platform.InputConstants;
-//? if 26.2
-//import org.lwjgl.glfw.GLFW;
+//? } elif 26.2 {
+/*import org.lwjgl.glfw.GLFW;
+*///? }
 
 @Mixin(AbstractContainerScreen.class)
 public abstract class AbstractContainerScreenMixin extends Screen {
@@ -37,6 +39,9 @@ public abstract class AbstractContainerScreenMixin extends Screen {
     @Shadow protected int leftPos;
     @Shadow protected int topPos;
     @Final @Shadow protected int imageWidth;
+
+    @Unique
+    private boolean skyfall$hideHoveredSlotHighlights;
 
     protected AbstractContainerScreenMixin(Component title) {
         super(title);
@@ -85,6 +90,12 @@ public abstract class AbstractContainerScreenMixin extends Screen {
         AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) (Object) this;
 
         var context = GuiEvents.SLOT_RENDER.invoker().getContext(screen, slot);
+
+        if (!context.getRenderSlot()) {
+            ci.cancel();
+            return;
+        }
+
         int color = context.getHighlightColor();
 
         if (color != 0) {
@@ -92,8 +103,25 @@ public abstract class AbstractContainerScreenMixin extends Screen {
             int y = slot.y;
             graphics.fill(x, y, x + 16, y + 16, color);
         }
+    }
 
-        if (!context.getRenderSlot()) {
+    @Inject(method = "extractSlotHighlightBack", at = @At("HEAD"), cancellable = true)
+    private void skyfall$hideHiddenSlotHighlightBack(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        skyfall$hideHoveredSlotHighlights = false;
+        if (hoveredSlot == null) return;
+
+        AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) (Object) this;
+        skyfall$hideHoveredSlotHighlights = !GuiEvents.SLOT_RENDER.invoker()
+                .getContext(screen, hoveredSlot)
+                .getRenderSlot();
+        if (skyfall$hideHoveredSlotHighlights) {
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "extractSlotHighlightFront", at = @At("HEAD"), cancellable = true)
+    private void skyfall$hideHiddenSlotHighlightFront(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        if (skyfall$hideHoveredSlotHighlights) {
             ci.cancel();
         }
     }

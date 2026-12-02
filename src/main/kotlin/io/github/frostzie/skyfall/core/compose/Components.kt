@@ -1,0 +1,112 @@
+package io.github.frostzie.skyfall.core.compose
+
+import androidx.compose.runtime.*
+import com.mojang.blaze3d.platform.InputConstants
+import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.components.EditBox
+import net.minecraft.network.chat.Component
+
+const val SIZE = 14
+@Composable
+fun Checkbox(checked: Boolean, onToggle: () -> Unit): UiNode {
+    return Box {
+        Canvas({ Pair (SIZE, SIZE) }) { graphics ->
+            val x = x
+            val y = y
+
+            graphics.fill(x, y, x + SIZE, y + 1, Theme.FOREGROUND)
+            graphics.fill(x, y+ SIZE -1, x + SIZE, y+SIZE, Theme.FOREGROUND)
+            graphics.fill(x, y, x +1, y + SIZE, Theme.FOREGROUND)
+            graphics.fill(x + SIZE -1 , y, x + SIZE, y + SIZE, Theme.FOREGROUND)
+
+            if (checked) graphics.fill(x + 1, y + 1, x + SIZE - 1, y + SIZE - 1, Theme.ACCENT)
+
+        }
+    }.size(SIZE).onPress { onToggle() }
+}
+
+@Composable
+fun TextBox(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeHolder: String = "",
+    maxLength: Int,
+    filtered: (String) -> String = { it },
+    focusRequester: FocusRequester? = null,
+): UiNode {
+    var focused by remember { mutableStateOf(false) }
+    return TextInput(
+        value, onValueChange, maxLength, filtered, focusRequester,
+        onFocusChanged = { focused = it }
+
+    ).drawBehind { graphics ->
+        if (value.isNotEmpty() || focused || placeHolder.isEmpty()) return@drawBehind
+        val textX = x + 4
+        graphics.textMiddle(placeHolder, textX, y, bottom, Theme.TEXT_WHITE)
+
+    }
+}
+
+
+//TODO: move out of here
+private const val TEXT_HEIGHT = 8
+private const val TEXT_INSET = 4
+
+fun GuiGraphicsExtractor.textMiddle(value: String, x: Int, top: Int, bottom: Int, color: Int = Theme.TEXT_WHITE) =
+    text(mc.font, value, x, top + (bottom - top - 8) / 2, color)
+
+
+@Composable
+fun TextInput(
+    value: String,
+    onValueChange: (String) -> Unit,
+    maxLength: Int,
+    filtered: (String) -> String = { it },
+    focusRequester: FocusRequester? = null,
+    onFocusChanged: (Boolean) -> Unit = {},
+): UiNode {
+    val onChange = rememberUpdatedState(onValueChange)
+    val onFocus = rememberUpdatedState(onFocusChanged)
+    val inserted = rememberUpdatedState(filtered)
+    val box = remember {
+        object : EditBox(mc.font, 0, 0, 200, TEXT_HEIGHT, Component.empty()) {
+            override fun insertText(text: String) = super.insertText(inserted.value(text))
+        }.apply {
+            isBordered = false
+            setTextShadow(false)
+            setTextColor(Theme.TEXT_WHITE)
+            this.value = value
+            setResponder { onChange.value(it) }
+        }
+    }
+    box.setMaxLength(maxLength)
+
+    SideEffect {
+        if (!box.isFocused && box.value != value) box.value = value
+        focusRequester?.onRequest = {
+            box.moveCursorToStart(false)
+            box.moveCursorToEnd(true)
+        }
+    }
+
+    val node = Canvas { graphics ->
+        box.x = x + TEXT_INSET
+        box.y = y + (y - TEXT_HEIGHT) / 2
+        box.width = (width + TEXT_INSET * 2).coerceAtLeast(0)
+        box.extractWidgetRenderState(graphics, Pointer.x, Pointer.y, 0f)
+    }
+        .height(TEXT_HEIGHT)
+        .pointerInput(onDrag = { event -> box.mouseDragged(event, 0.0, 0.0)}) { event ->
+            if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return@pointerInput false
+            box.onClick(event, Pointer.doubleClick)
+            true
+        }
+        .onKey { box.keyPressed(it) }
+        .onChar { box.charTyped(it) }
+        .onFocusChanged {
+            box.isFocused = it
+            onFocus.value(it)
+        }
+    if (focusRequester != null) node.focusRequester(focusRequester)
+    return node
+}

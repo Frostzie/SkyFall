@@ -7,9 +7,12 @@ import io.github.frostzie.skyfall.core.BoxStyle
 import io.github.frostzie.skyfall.core.BoxTask
 import io.github.frostzie.skyfall.core.MobStore
 import io.github.frostzie.skyfall.core.MobTicker
-import io.github.frostzie.skyfall.util.modMessage
 import io.github.frostzie.skyfall.util.skyblock.MobUtils
 import io.github.notenoughupdates.moulconfig.ChromaColour
+import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
+import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorColour
+import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDropdown
+import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.decoration.ArmorStand
@@ -81,33 +84,24 @@ object CustomHighlight : MobTicker {
     fun register() = MobStore.registerTicker(this)
 
     val highlightCommands = Commodore("skyfallHighlight") {
-
-        literal("hypixel").runs { name: String ->
-            if (mobConfig.hypixel.putIfAbsent(name.lowercase(), defaultConfig()) == null) {
-                modMessage("Added hypixel mob: $name")
-            } else {
-                mobConfig.hypixel.remove(name.lowercase())
-                modMessage("Removed hypixel mob: $name")
-            }
-            SkyFall.configManager.save()
+        runs {
+            SkyFall.screenToOpen = CustomHighlightScreen
         }
+    }
 
-        literal("vanilla").runs { name: String ->
-            if (mobConfig.vanilla.putIfAbsent(name.lowercase(), defaultConfig()) == null) {
-                modMessage("Added vanilla mob: $name")
-            } else {
-                mobConfig.vanilla.remove(name.lowercase())
-                modMessage("Removed vanilla mob: $name")
-            }
-            SkyFall.configManager.save()
+    fun addMob(type: MobType, rawName: String): Boolean {
+        val name = rawName.trim().lowercase()
+        if (name.isEmpty()) return false
+
+        val profiles = when (type) {
+            MobType.HYPIXEL -> mobConfig.hypixel
+            MobType.VANILLA -> mobConfig.vanilla
         }
+        if (profiles.containsKey(name)) return false
 
-        literal("list").runs {
-            val hypixelMobs = if (mobConfig.hypixel.keys.isEmpty()) "None" else mobConfig.hypixel.keys.joinToString(", ")
-            val vanillaMobs = if (mobConfig.vanilla.keys.isEmpty()) "None" else mobConfig.vanilla.keys.joinToString(", ")
-
-            modMessage("\nHypixel: $hypixelMobs\nVanilla: $vanillaMobs")
-        }
+        profiles[name] = defaultConfig()
+        SkyFall.configManager.save()
+        return true
     }
 
     private fun defaultConfig() = IndividualMobConfig(
@@ -174,10 +168,26 @@ data class MobConfig(
 
 data class IndividualMobConfig(
     @Expose var enabled: Boolean,
+
+    @ConfigOption(name = "Use global settings", desc = "Use global highlight styles. Disable this to customize the settings below.")
+    @ConfigEditorBoolean
     @Expose var globalConfig: Boolean,
+
+    @ConfigOption(name = "Fill color", desc = "Only used when global settings are disabled.")
+    @ConfigEditorColour
     @Expose var fillColor: ChromaColour,
+
+    @ConfigOption(name = "Outline color", desc = "Only used when global settings are disabled.")
+    @ConfigEditorColour
     @Expose var outlineColor: ChromaColour,
+
+    @ConfigOption(name = "Style", desc = "Only used when global settings are disabled.")
+    @ConfigEditorDropdown
     @Expose var style: BoxStyle,
+
+    @ConfigOption(name = "Hide model", desc = "Only used when global settings are disabled.")
+    @ConfigEditorBoolean
     @Expose var hideModel: Boolean,
+
     @Expose var isNPC: Boolean
 )

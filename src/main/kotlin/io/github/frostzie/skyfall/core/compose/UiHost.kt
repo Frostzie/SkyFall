@@ -34,7 +34,25 @@ internal object Motion {
 class UiHost(
     content: @Composable () -> Unit
 ) {
-    private val root = UiNode().apply { clipWhen = { true } }
+    private val root = UiNode().apply {
+        //TODO: move to independent screens instead of global
+        clipWhen = { true }
+
+        policy = object : MeasurePolicy {
+            override fun measure(node: UiNode) {
+                BoxPolicy.measure(node)
+            }
+
+            override fun place(node: UiNode) {
+                node.forEachChild { child ->
+                    val x = node.x + (node.width - child.width) / 2
+                    val y = node.y + (node.height - child.height) / 2
+                    child.place(x, y)
+                }
+            }
+        }
+
+    }
 
     private val tasks = ConcurrentLinkedQueue<Runnable>()
     private val clock = BroadcastFrameClock()

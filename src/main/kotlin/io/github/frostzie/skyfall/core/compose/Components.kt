@@ -91,7 +91,7 @@ fun TextInput(
 
     val node = Canvas { graphics ->
         box.x = x + TEXT_INSET
-        box.y = y + (y - TEXT_HEIGHT) / 2
+        box.y = y + (height - TEXT_HEIGHT) / 2
         box.width = (width + TEXT_INSET * 2).coerceAtLeast(0)
         box.extractWidgetRenderState(graphics, Pointer.x, Pointer.y, 0f)
     }

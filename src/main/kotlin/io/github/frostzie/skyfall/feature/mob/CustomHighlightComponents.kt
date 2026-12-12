@@ -80,10 +80,15 @@ internal fun MobRow(
         Checkbox(config.enabled, onToggle)
             .at(2, (ROW_HEIGHT - SIZE) / 2)
 
-        Text({ name }, { Theme.TEXT_WHITE })
-            .width { (LIST_WIDTH - 48).coerceAtLeast(0) }
-            .clip()
-            .at(22, (ROW_HEIGHT - 8) / 2)
+        Box {
+            Text({ name }, { Theme.TEXT_WHITE })
+                .width { (LIST_WIDTH - 48).coerceAtLeast(0) }
+                .clip()
+                .at(2, (ROW_HEIGHT - 8) / 2)
+        }
+            .size(LIST_WIDTH - 40, ROW_HEIGHT)
+            .at(20, 0)
+            .onPress(onOpen)
 
         Box(draw = { graphics ->
             if (Pointer.isOver(x, y, width, height)) {
@@ -103,5 +108,4 @@ internal fun MobRow(
             .onPress(onRemove)
     }
         .size(LIST_WIDTH, ROW_HEIGHT)
-        .onPress(onOpen)
 }

@@ -83,7 +83,7 @@ object CustomHighlight : MobTicker {
 
     fun register() = MobStore.registerTicker(this)
 
-    val highlightCommands = Commodore("skyfallHighlight") {
+    val highlightCommands = Commodore("skyfallHighlight", "sfHighlight") {
         runs {
             SkyFall.screenToOpen = CustomHighlightScreen
         }
@@ -99,20 +99,10 @@ object CustomHighlight : MobTicker {
         }
         if (profiles.containsKey(name)) return false
 
-        profiles[name] = defaultConfig()
+        profiles[name] = IndividualMobConfig()
         SkyFall.configManager.save()
         return true
     }
-
-    private fun defaultConfig() = IndividualMobConfig(
-        enabled = true,
-        globalConfig = true,
-        fillColor = config.color,
-        outlineColor = config.outlineColor,
-        style = config.style,
-        hideModel = config.hideModel,
-        isNPC = config.isNPC
-    )
 
     private fun buildRules(): List<MobHighlightRule> {
         val global = config
@@ -124,7 +114,7 @@ object CustomHighlight : MobTicker {
             if (!profile.enabled) return@mapNotNull null
 
             val fillColor =
-                if (profile.globalConfig) global.color else profile.fillColor
+                if (profile.globalConfig) global.fillColor else profile.fillColor
             val outlineColor =
                 if (profile.globalConfig) global.outlineColor else profile.outlineColor
             val style =
@@ -167,27 +157,34 @@ data class MobConfig(
 )
 
 data class IndividualMobConfig(
-    @Expose var enabled: Boolean,
+    @Expose
+    var enabled: Boolean = true,
 
+    @Expose
     @ConfigOption(name = "Use global settings", desc = "Use global highlight styles. Disable this to customize the settings below.")
     @ConfigEditorBoolean
-    @Expose var globalConfig: Boolean,
+    var globalConfig: Boolean = false,
 
-    @ConfigOption(name = "Fill color", desc = "Only used when global settings are disabled.")
+    @Expose
+    @ConfigOption(name = "Fill color", desc = "")
     @ConfigEditorColour
-    @Expose var fillColor: ChromaColour,
+    var fillColor: ChromaColour = ChromaColour.fromRGB(132, 222, 2, 0, 255),
 
-    @ConfigOption(name = "Outline color", desc = "Only used when global settings are disabled.")
+    @Expose
+    @ConfigOption(name = "Outline color", desc = "")
     @ConfigEditorColour
-    @Expose var outlineColor: ChromaColour,
+    var outlineColor: ChromaColour = ChromaColour.fromRGB(78, 168, 9, 0, 255),
 
-    @ConfigOption(name = "Style", desc = "Only used when global settings are disabled.")
+    @Expose
+    @ConfigOption(name = "Style", desc = "")
     @ConfigEditorDropdown
-    @Expose var style: BoxStyle,
+    var style: BoxStyle = BoxStyle.FILLED_OUTLINE,
 
-    @ConfigOption(name = "Hide model", desc = "Only used when global settings are disabled.")
+    @Expose
+    @ConfigOption(name = "Hide model", desc = "")
     @ConfigEditorBoolean
-    @Expose var hideModel: Boolean,
+    var hideModel: Boolean = false,
 
-    @Expose var isNPC: Boolean
+    @Expose
+    var isNPC: Boolean = false
 )

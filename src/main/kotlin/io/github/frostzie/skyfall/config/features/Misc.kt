@@ -17,11 +17,6 @@ class Misc {
     var deadRendering: Boolean = false
 
     @Expose
-    @ConfigOption(name = "Animations", desc = "")
-    @Accordion
-    val animations: Animations = Animations()
-
-    @Expose
     @ConfigOption(name = "Abiphone", desc = "")
     @Accordion
     val abiphone: Abiphone = Abiphone()
@@ -30,26 +25,6 @@ class Misc {
     @ConfigOption(name = "Pause Menu", desc = "")
     @Accordion
     val pauseMenu: PauseMenu = PauseMenu()
-}
-
-class Animations {
-
-    /* //TODO: Re add these but have full customizability otherwise no point
-    @Expose
-    @ConfigOption(name = "Disable Swing", desc = "Disables arm swinging animation.")
-    @ConfigEditorBoolean
-    var disableSwing: Boolean = false
-
-    @Expose
-    @ConfigOption(name = "Disable Re-Swing", desc = "Disables the same item being re-swung.\nHappens with items that have their item lore change in action. Due to Book of stats, accumulation enchants, etc.")
-    @ConfigEditorBoolean
-    var disableReSwing: Boolean = false
-
-    @Expose
-    @ConfigOption(name = "Instant Swap", desc = "Disables the **animation** when switching between items.")
-    @ConfigEditorBoolean
-    var instantItemSwap: Boolean = false
-     */
 }
 
 class Abiphone {
@@ -62,12 +37,12 @@ class Abiphone {
     @Expose
     @ConfigOption(name = "Favorite Color", desc = "Color of favorite contact highlight.")
     @ConfigEditorColour
-    var favColor: ChromaColour = ChromaColour.fromRGB(255, 255, 255, 0, 255)
+    var favColor: ChromaColour = ChromaColour.fromRGB(198, 159, 38, 0, 200)
 
     @Expose
     @ConfigOption(name = "Favorite Key", desc = "Key pressed to favorite a contact.\nMouse buttons do not work!")
     @ConfigEditorKeybind(defaultKey = 0)
-    var favKey: Int = 72
+    var favKey: Int = 0
 
     @Expose
     @ConfigOption(name = "Favorite Button", desc = "Adds a toggle button in the menu (top right) to toggle hiding non favorites and making them non clickable.")

@@ -20,7 +20,7 @@ internal fun MobList(
 ): UiNode {
     return Box {
         if (mobs.isEmpty()) {
-            Text({ "No mobs added" }, { Theme.TEXT_WHITE })
+            Text({ "No mobs added" }, { Theme.onSurfaceVariantDark.argb })
         } else {
             Column(spacing = 2) {
                 mobs.entries.sortedBy { it.key }.forEach { (name, config) ->
@@ -51,13 +51,14 @@ internal fun MobList(
         }
 }
 
+//TODO: Prob move the button to the corner right and make it better follow m3 rules
 @Composable
 internal fun AddMobButton(onClick: () -> Unit): UiNode =
     Box(draw = { graphics ->
-        val fill = if (Pointer.isOver(x, y, width, height)) Theme.ACCENT else Theme.FOREGROUND
+        val fill = if (Pointer.isOver(x, y, width, height)) Theme.onSecondaryFixedDark.argb else Theme.secondaryContainerDark.argb
         graphics.fill(x, y, right, bottom, fill)
     }) {
-        Text({ "+ Add mob" }, { Theme.TEXT_WHITE })
+        Text({ "+ Add mob" }, { Theme.onSecondaryContainerDark.argb })
             .at(6, (ADD_BUTTON_HEIGHT - 8) / 2)
     }
         .size(LIST_WIDTH, ADD_BUTTON_HEIGHT)
@@ -73,15 +74,15 @@ internal fun MobRow(
 ): UiNode {
     return Box(draw = { graphics ->
         if (Pointer.isOver(x, y, width, height)) {
-            graphics.fill(x, y, right, bottom, Theme.FOREGROUND)
+            graphics.fill(x, y, right, bottom, Theme.surfaceContainerHighDark.argb)
         }
-        graphics.fill(x, bottom - 1, right, bottom, Theme.FOREGROUND)
+        graphics.fill(x, bottom - 1, right, bottom, Theme.outlineVariantDark.argb)
     }) {
         Checkbox(config.enabled, onToggle)
             .at(2, (ROW_HEIGHT - SIZE) / 2)
 
         Box {
-            Text({ name }, { Theme.TEXT_WHITE })
+            Text({ name }, { Theme.onSurfaceDark.argb })
                 .width { (LIST_WIDTH - 48).coerceAtLeast(0) }
                 .clip()
                 .at(2, (ROW_HEIGHT - 8) / 2)
@@ -90,20 +91,19 @@ internal fun MobRow(
             .at(20, 0)
             .onPress(onOpen)
 
+        //TODO: replace with icon. (that off center is killing me)
+        //hehe can't see the problem if I hide it
         Box(draw = { graphics ->
-            if (Pointer.isOver(x, y, width, height)) {
-                graphics.fill(x, y, right, bottom, Theme.FOREGROUND)
-            }
             graphics.text(
                 mc.font,
                 "x",
                 x + (width - mc.font.width("x")) / 2,
                 y + (height - 8) / 2,
-                0xFFFF7777.toInt(),
+                Theme.errorDark.argb,
                 true
             )
         })
-            .size(16, 16)
+            .size(12, 12)
             .at(LIST_WIDTH - 20, (ROW_HEIGHT - 16) / 2)
             .onPress(onRemove)
     }

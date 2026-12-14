@@ -6,7 +6,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.EditBox
 import net.minecraft.network.chat.Component
 
-const val SIZE = 14
+const val SIZE = 12
 @Composable
 fun Checkbox(checked: Boolean, onToggle: () -> Unit): UiNode {
     return Box {
@@ -14,12 +14,12 @@ fun Checkbox(checked: Boolean, onToggle: () -> Unit): UiNode {
             val x = x
             val y = y
 
-            graphics.fill(x, y, x + SIZE, y + 1, Theme.FOREGROUND)
-            graphics.fill(x, y+ SIZE -1, x + SIZE, y+SIZE, Theme.FOREGROUND)
-            graphics.fill(x, y, x +1, y + SIZE, Theme.FOREGROUND)
-            graphics.fill(x + SIZE -1 , y, x + SIZE, y + SIZE, Theme.FOREGROUND)
+            graphics.fill(x, y, x + SIZE, y + 1, Theme.outlineDark.argb)
+            graphics.fill(x, y+ SIZE -1, x + SIZE, y+SIZE, Theme.outlineDark.argb)
+            graphics.fill(x, y, x +1, y + SIZE, Theme.outlineDark.argb)
+            graphics.fill(x + SIZE -1 , y, x + SIZE, y + SIZE, Theme.outlineDark.argb)
 
-            if (checked) graphics.fill(x + 1, y + 1, x + SIZE - 1, y + SIZE - 1, Theme.ACCENT)
+            if (checked) graphics.fill(x + 1, y + 1, x + SIZE - 1, y + SIZE - 1, Theme.primaryDark.argb)
 
         }
     }.size(SIZE).onPress { onToggle() }
@@ -42,8 +42,7 @@ fun TextBox(
     ).drawBehind { graphics ->
         if (value.isNotEmpty() || focused || placeHolder.isEmpty()) return@drawBehind
         val textX = x + 4
-        graphics.textMiddle(placeHolder, textX, y, bottom, Theme.TEXT_WHITE)
-
+        graphics.textMiddle(placeHolder, textX, y, bottom, Theme.inverseSurfaceDark.argb)
     }
 }
 
@@ -52,7 +51,7 @@ fun TextBox(
 private const val TEXT_HEIGHT = 8
 private const val TEXT_INSET = 4
 
-fun GuiGraphicsExtractor.textMiddle(value: String, x: Int, top: Int, bottom: Int, color: Int = Theme.TEXT_WHITE) =
+fun GuiGraphicsExtractor.textMiddle(value: String, x: Int, top: Int, bottom: Int, color: Int) =
     text(mc.font, value, x, top + (bottom - top - 8) / 2, color)
 
 
@@ -74,7 +73,7 @@ fun TextInput(
         }.apply {
             isBordered = false
             setTextShadow(false)
-            setTextColor(Theme.TEXT_WHITE)
+            setTextColor(Theme.inverseSurfaceDark.argb)
             this.value = value
             setResponder { onChange.value(it) }
         }

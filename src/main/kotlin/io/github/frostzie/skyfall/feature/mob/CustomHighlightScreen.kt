@@ -27,10 +27,10 @@ object CustomHighlightScreen : UiScreen("Mob Highlight") {
             val mobs = if (category == MobType.HYPIXEL) hypixel else vanilla
 
             Box(draw = { graphics ->
-                graphics.fill(x, y, right, bottom, Theme.BACKGROUND)
-                graphics.outline(x, y, width, height, Theme.ACCENT)
+                graphics.fill(x, y, right, bottom, Theme.surfaceContainerDark.argb)
+                graphics.outline(x, y, width, height, Theme.outlineVariantDark.argb)
             }) {
-                Text({ "Mob Highlights" }, { Theme.TEXT_WHITE }).at(PADDING, PADDING)
+                Text({ "Mob Highlights" }, { Theme.onSurfaceDark.argb }).at(PADDING, PADDING)
 
                 CategoryButton("Hypixel", hypixel.size, category == MobType.HYPIXEL) {
                     category = MobType.HYPIXEL
@@ -87,13 +87,13 @@ private fun CategoryButton(
 ): UiNode {
     return Box(draw = { graphics ->
         val fill = when {
-            selected -> Theme.ACCENT
-            Pointer.isOver(x, y, width, height) -> 0xFF3A3A3A.toInt()
-            else -> Theme.FOREGROUND
+            Pointer.isOver(x, y, width, height) -> Theme.surfaceContainerHighestDark.argb
+            selected -> Theme.secondaryContainerDark.argb
+            else -> Theme.surfaceContainerLowDark.argb
         }
         graphics.fill(x, y, right, bottom, fill)
     }) {
-        Text({ "$label $count" }, { Theme.TEXT_WHITE }).at(6, (CATEGORY_HEIGHT - 8) / 2)
+        Text({ "$label $count" }, { Theme.onSurfaceVariantDark.argb }).at(6, (CATEGORY_HEIGHT - 8) / 2)
     }
         .size(CATEGORY_WIDTH, CATEGORY_HEIGHT)
         .onPress(onClick)

@@ -6,23 +6,26 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.EditBox
 import net.minecraft.network.chat.Component
 
-const val SIZE = 12
 @Composable
-fun Checkbox(checked: Boolean, onToggle: () -> Unit): UiNode {
+fun Checkbox(
+    checked: Boolean,
+    onToggle: () -> Unit,
+    size: Int = 12
+): UiNode {
     return Box {
-        Canvas({ Pair (SIZE, SIZE) }) { graphics ->
+        Canvas({ Pair (size, size) }) { graphics ->
             val x = x
             val y = y
 
-            graphics.fill(x, y, x + SIZE, y + 1, Theme.outlineDark.argb)
-            graphics.fill(x, y+ SIZE -1, x + SIZE, y+SIZE, Theme.outlineDark.argb)
-            graphics.fill(x, y, x +1, y + SIZE, Theme.outlineDark.argb)
-            graphics.fill(x + SIZE -1 , y, x + SIZE, y + SIZE, Theme.outlineDark.argb)
+            graphics.fill(x, y, x + size, y + 1, Theme.outlineDark.argb)
+            graphics.fill(x, y+ size -1, x + size, y+size, Theme.outlineDark.argb)
+            graphics.fill(x, y, x +1, y + size, Theme.outlineDark.argb)
+            graphics.fill(x + size -1 , y, x + size, y + size, Theme.outlineDark.argb)
 
-            if (checked) graphics.fill(x + 1, y + 1, x + SIZE - 1, y + SIZE - 1, Theme.primaryDark.argb)
+            if (checked) graphics.fill(x + 1, y + 1, x + size - 1, y + size - 1, Theme.primaryDark.argb)
 
         }
-    }.size(SIZE).onPress { onToggle() }
+    }.size(size).onPress { onToggle() }
 }
 
 @Composable
@@ -46,6 +49,31 @@ fun TextBox(
     }
 }
 
+//TODO: make it follow m3 rules
+@Composable
+fun Button(
+    label: String,
+    onClick: () -> Unit,
+    width: Int,
+    height: Int,
+    textCenter: Boolean = true
+): UiNode {
+    return Box(draw = { graphics ->
+        val fill = if (Pointer.isOver(x, y, width, height)) Theme.onSecondaryFixedDark.argb else Theme.secondaryContainerDark.argb
+        graphics.fill(x, y, right, bottom, fill)
+    }) {
+        Text( { label }, { Theme.onSecondaryContainerDark.argb })
+            .at(
+                x = if (textCenter) {
+                    (width - 6 * label.length) / 2
+                } else 6,
+
+                y = (height - 8) / 2
+            )
+    }
+        .size(width, height)
+        .onPress(onClick)
+}
 
 //TODO: move out of here
 private const val TEXT_HEIGHT = 8

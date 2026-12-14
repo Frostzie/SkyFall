@@ -38,11 +38,11 @@ internal class AddMobScreen(
             }
 
             Box(draw = { graphics ->
-                graphics.fill(x, y, right, bottom, ThemeOLD.BACKGROUND)
-                graphics.outline(x, y, width, height, ThemeOLD.ACCENT)
+                graphics.fill(x, y, right, bottom, Theme.surfaceContainerDark.argb)
+                graphics.outline(x, y, width, height, Theme.outlineVariantDark.argb)
             }) {
                 val focus = remember { FocusRequester() }
-                Text({ "Add ${category.name.lowercase()} mob" }, { ThemeOLD.TEXT_WHITE })
+                Text({ "Add ${category.name.lowercase()} mob" }, { Theme.onSurfaceDark.argb })
                     .at(12, 12)
 
                 TextBox(
@@ -58,11 +58,11 @@ internal class AddMobScreen(
                     .size(300, 22)
                     .at(20, 42)
 
-                ActionButton("Add", ::submit).at(52, 82)
-                ActionButton("Cancel", ::cancel).at(176, 82)
+                Button("Add", ::submit, BUTTON_WIDTH, BUTTON_HEIGHT).at(52, 82)
+                Button("Cancel", ::cancel, BUTTON_WIDTH, BUTTON_HEIGHT).at(176, 82)
 
                 if (feedback.isNotEmpty()) {
-                    Text({ feedback }, { 0xFFFF5555.toInt() }).at(20, 118)
+                    Text({ feedback }, { Theme.errorDark.argb }).at(20, 118)
                 }
             }
 
@@ -83,15 +83,3 @@ internal class AddMobScreen(
         super.onClose()
     }
 }
-
-@Composable
-private fun ActionButton(label: String, onClick: () -> Unit): UiNode =
-    Box(draw = { graphics ->
-        val fill = if (Pointer.isOver(x, y, width, height)) ThemeOLD.ACCENT else ThemeOLD.FOREGROUND
-        graphics.fill(x, y, right, bottom, fill)
-    }) {
-        Text({ label }, { ThemeOLD.TEXT_WHITE })
-            .at((BUTTON_WIDTH - 6 * label.length) / 2, (BUTTON_HEIGHT - 8) / 2)
-    }
-        .size(BUTTON_WIDTH, BUTTON_HEIGHT)
-        .onPress(onClick)

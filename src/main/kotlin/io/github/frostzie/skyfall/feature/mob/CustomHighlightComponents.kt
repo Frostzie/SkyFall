@@ -4,10 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import io.github.frostzie.skyfall.core.compose.*
 
-private const val LIST_WIDTH = PANEL_WIDTH - LIST_X - PADDING
-private const val ADD_BUTTON_HEIGHT = 24
-private const val ADD_BUTTON_Y = PANEL_HEIGHT - PADDING - ADD_BUTTON_HEIGHT
-private const val LIST_HEIGHT = ADD_BUTTON_Y - LIST_Y - 4
+private const val LIST_HEIGHT = PANEL_HEIGHT - PADDING - ADD_BUTTON_HEIGHT - LIST_Y - 4
 private const val ROW_HEIGHT = 18
 
 @Composable
@@ -51,19 +48,6 @@ internal fun MobList(
         }
 }
 
-//TODO: Prob move the button to the corner right and make it better follow m3 rules
-@Composable
-internal fun AddMobButton(onClick: () -> Unit): UiNode =
-    Box(draw = { graphics ->
-        val fill = if (Pointer.isOver(x, y, width, height)) Theme.onSecondaryFixedDark.argb else Theme.secondaryContainerDark.argb
-        graphics.fill(x, y, right, bottom, fill)
-    }) {
-        Text({ "+ Add mob" }, { Theme.onSecondaryContainerDark.argb })
-            .at(6, (ADD_BUTTON_HEIGHT - 8) / 2)
-    }
-        .size(LIST_WIDTH, ADD_BUTTON_HEIGHT)
-        .onPress(onClick)
-
 @Composable
 internal fun MobRow(
     name: String,
@@ -79,7 +63,7 @@ internal fun MobRow(
         graphics.fill(x, bottom - 1, right, bottom, Theme.outlineVariantDark.argb)
     }) {
         Checkbox(config.enabled, onToggle)
-            .at(2, (ROW_HEIGHT - SIZE) / 2)
+            .at(2, (ROW_HEIGHT - 12) / 2) // 12 checkbox width
 
         Box {
             Text({ name }, { Theme.onSurfaceDark.argb })

@@ -13,6 +13,9 @@ internal const val CATEGORY_HEIGHT = 22
 
 internal const val LIST_X = PADDING + CATEGORY_WIDTH + PADDING
 internal const val LIST_Y = 24
+internal const val LIST_WIDTH = PANEL_WIDTH - LIST_X - PADDING
+
+internal const val ADD_BUTTON_HEIGHT = 24
 
 object CustomHighlightScreen : UiScreen("Mob Highlight") {
     override val host = UiHost {
@@ -32,11 +35,11 @@ object CustomHighlightScreen : UiScreen("Mob Highlight") {
             }) {
                 Text({ "Mob Highlights" }, { Theme.onSurfaceDark.argb }).at(PADDING, PADDING)
 
-                CategoryButton("Hypixel", hypixel.size, category == MobType.HYPIXEL) {
+                CategoryButton("Hypixel", category == MobType.HYPIXEL) {
                     category = MobType.HYPIXEL
                 }.at(PADDING, LIST_Y)
 
-                CategoryButton("Vanilla", vanilla.size, category == MobType.VANILLA) {
+                CategoryButton("Vanilla", category == MobType.VANILLA) {
                     category = MobType.VANILLA
                 }.at(PADDING, LIST_Y + CATEGORY_HEIGHT + 4)
 
@@ -62,11 +65,14 @@ object CustomHighlightScreen : UiScreen("Mob Highlight") {
                     }
                 ).at(LIST_X, LIST_Y)
 
-                AddMobButton {
-                    SkyFall.screenToOpen = AddMobScreen(this@CustomHighlightScreen, category) {
-                        registryVersion++
-                    }
-                }.at(LIST_X, PANEL_HEIGHT - PADDING - 24)
+                Button(
+                    "+ Add mob",
+                    { SkyFall.screenToOpen = AddMobScreen(this@CustomHighlightScreen, category) { registryVersion++ } },
+                    LIST_WIDTH,
+                    ADD_BUTTON_HEIGHT,
+                    false
+                )
+                    .at(LIST_X, PANEL_HEIGHT - PADDING - 24)
             }
                 .size(PANEL_WIDTH, PANEL_HEIGHT)
         }
@@ -78,10 +84,10 @@ object CustomHighlightScreen : UiScreen("Mob Highlight") {
     }
 }
 
+//TODO: Eventually remove and make universal CategoryButton
 @Composable
 private fun CategoryButton(
     label: String,
-    count: Int,
     selected: Boolean,
     onClick: () -> Unit
 ): UiNode {
@@ -93,7 +99,7 @@ private fun CategoryButton(
         }
         graphics.fill(x, y, right, bottom, fill)
     }) {
-        Text({ "$label $count" }, { Theme.onSurfaceVariantDark.argb }).at(6, (CATEGORY_HEIGHT - 8) / 2)
+        Text({ label }, { Theme.onSurfaceVariantDark.argb }).at(6, (CATEGORY_HEIGHT - 8) / 2)
     }
         .size(CATEGORY_WIDTH, CATEGORY_HEIGHT)
         .onPress(onClick)

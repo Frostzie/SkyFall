@@ -26,6 +26,5 @@ Hopefully potato mode (from Odin 1.8.9) and favorite pets/contacts next.
 Inspiration from existing mods:<br>
 [SkyHanni](https://github.com/hannibal002/SkyHanni) **/**
 [Firmament](https://github.com/nea89o/Firmament) **/** 
-[Odin](https://github.com/odtheking/Odin) **/** 
-[SBO](https://github.com/SkyblockOverhaul/SBO)<br>
+[Odin](https://github.com/odtheking/Odin) <br>
 Please do check them out and give them the proper support they deserve.

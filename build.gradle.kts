@@ -4,6 +4,7 @@ plugins {
     java
     `maven-publish`
     alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.compose)
 }
 
 version = "${sc.properties["mod.version"]}+mc${sc.current.version}"
@@ -45,6 +46,12 @@ dependencies {
     }
     include(libs.skyblock.api) {
         capabilities { requireCapability("tech.thatgravyboat:skyblock-api-${sc.current.version}") }
+    }
+
+    bundled(libs.kotlin.compose) {
+        exclude("org.jetbrains.kotlin")
+        exclude("org.jetbrains.kotlinx", "kotlinx-coroutines-core")
+        exclude("org.jetbrains.kotlinx", "kotlinx-coroutines-core-jvm")
     }
 }
 

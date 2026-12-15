@@ -27,8 +27,6 @@ class SkyFall : ClientModInitializer {
         }
 
         ClientTickEvents.END_CLIENT_TICK.register(ClientTickEvents.EndTick { client ->
-            if (client.player == null) return@EndTick
-
             if (screenToOpen != null) {
                 client.gui.setScreen(screenToOpen)
                 screenToOpen = null

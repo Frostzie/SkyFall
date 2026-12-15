@@ -19,7 +19,7 @@ class Pets {
     @Expose
     @ConfigOption(name = "Active Color", desc = "Color of the highlighting for the active pet")
     @ConfigEditorColour
-    var activeColor: ChromaColour = ChromaColour.fromRGB(255, 255, 255, 0, 255)
+    var activeColor: ChromaColour = ChromaColour.fromRGB(0, 255, 0, 0, 200)
 
     @Expose
     @ConfigOption(name = "Favorite Pets", desc = "")
@@ -43,12 +43,12 @@ class FavPet {
     @Expose
     @ConfigOption(name = "Favorite Color", desc = "Color of favorite pet highlight.")
     @ConfigEditorColour
-    var favColor: ChromaColour = ChromaColour.fromRGB(255, 255, 255, 0, 255)
+    var favColor: ChromaColour = ChromaColour.fromRGB(198, 159, 38, 0, 200)
 
     @Expose
     @ConfigOption(name = "Favorite Key", desc = "Key pressed to favorite a pet.\nMouse buttons do not work!")
     @ConfigEditorKeybind(defaultKey = 0)
-    var favKey: Int = 72
+    var favKey: Int = 0
 
     @Expose
     @ConfigOption(name = "Favorite Button", desc = "Adds a toggle button in pets menu (top right) to toggle hiding non favorite pets and making them non clickable.")

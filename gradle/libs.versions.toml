@@ -1,10 +1,11 @@
 [versions]
-kotlin = "2.4.21"
-fabric_kotlin = "1.14.2+kotlin.2.4.21"
-fabric_loader = "0.20.1"
-devauth = "1.2.2"
-commodore = "1.0.2"
-skyblock_api = "4.3.0"
+kotlin = "2.4.21" # https://kotlinlang.org/docs/releases.html
+fabric_kotlin = "1.14.2+kotlin.2.4.21" # https://modrinth.com/mod/fabric-language-kotlin/versions
+fabric_loader = "0.20.1" # https://fabricmc.net/develop/
+devauth = "1.2.2" # https://github.com/DJtheRedstoner/DevAuth/releases
+commodore = "1.0.2" # https://github.com/Stivais/Commodore/releases
+skyblock_api = "4.3.0" # https://github.com/SkyblockAPI/SkyblockAPI
+kotlin_compose = "1.13.0" # https://developer.android.com/jetpack/androidx/releases/compose-runtime
 
 [libraries]
 fabric_kotlin = { module = "net.fabricmc:fabric-language-kotlin", version.ref = "fabric_kotlin" }
@@ -12,7 +13,8 @@ fabric_loader = {module = "net.fabricmc:fabric-loader", version.ref = "fabric_lo
 devauth = { module = "me.djtheredstoner:DevAuth-fabric", version.ref = "devauth" }
 commodore = { module = "com.github.Stivais:Commodore", version.ref = "commodore" }
 skyblock_api = { module = "tech.thatgravyboat:skyblock-api", version.ref = "skyblock_api" }
+kotlin_compose = { module = "androidx.compose.runtime:runtime", version.ref = "kotlin_compose" }
 
 [plugins]
 kotlin_jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
-shadow = { id = "com.gradleup.shadow", version = "9.6.1" }
+kotlin_compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
